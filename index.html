@@ -7825,10 +7825,27 @@ function setRoute(name){
 })();
 
 /* ---------- exam URLs: /exam-instructions-<id>, /exam-<id>, /exam-result-<id> ---------- */
-var EXAM_RE=/^\/exam-(?:(instructions|result)-)?([^\/]+)$/;
+var EXAM_RE=/^\/exam-([^\/]+)$/;
+function slugOf(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)}
+function examSlug(ex){
+  var base=slugOf(ex.name);if(!base)return String(ex.id);
+  var dup=false;try{dup=(DB.exams||[]).some(function(o){return String(o.id)!==String(ex.id)&&slugOf(o.name)===base})}catch(e){}
+  return dup?base+'-'+ex.id:base;
+}
+function examPath(kind,ex){return '/exam-'+encodeURIComponent(examSlug(ex))+(kind==='exam'?'':'-'+kind)}
+function findExamByRoute(rest){
+  var s=rest;try{s=decodeURIComponent(rest)}catch(e){}
+  var cands=[],m=s.match(/^(.+)-(instructions|result)$/),l=s.match(/^(instructions|result)-(.+)$/);
+  if(m)cands.push([m[1],m[2]]);if(l)cands.push([l[2],l[1]]);cands.push([s,'exam']);
+  for(var i=0;i<cands.length;i++){
+    var base=cands[i][0],ex=null;
+    try{ex=(DB.exams||[]).find(function(e){return examSlug(e)===base})||(DB.exams||[]).find(function(e){return String(e.id)===base})}catch(e){}
+    if(ex)return {ex:ex,kind:cands[i][1]};
+  }
+  return null;
+}
 var LASTEX=null,PENDING=null;
 (function(){var o=window._showGovtExamLaunch;if(typeof o!=='function')return;window._showGovtExamLaunch=function(e){PENDING=e;return o.apply(this,arguments)}})();
-function examPath(kind,id){return '/exam-'+(kind==='exam'?'':kind+'-')+encodeURIComponent(String(id))}
 function trackExamUrl(){
   var st=null,cur=null;
   var sov=$('ssc-inst-overlay'),gov=$('ge-launch-overlay'),gcd=$('ge-countdown'),sp=$('page-exam-ssc'),ep=$('page-exam'),rp=$('page-result');
@@ -7841,23 +7858,22 @@ function trackExamUrl(){
   else if(resOn&&LASTEX){st='result';cur=LASTEX}
   if(!st||!cur||cur.id==null)return;
   if(st==='exam'||st==='instructions')LASTEX=cur;
-  var path=examPath(st,cur.id);
+  var path=examPath(st,cur);
   if(location.pathname!==path){try{history.replaceState(history.state,'',path+location.search)}catch(e){}}
   var lab=st==='instructions'?'Instructions':st==='result'?'Result':'Exam';
   try{document.title=lab+' - '+(cur.name||'Exam')+' | Anil EduTech'}catch(e){}
 }
 setInterval(function(){try{trackExamUrl()}catch(e){}},300);
-function openExamRoute(kind,id){
+function openExamRoute(rest){
   var tries=0;
   (function wait(){
-    var has=false;try{has=DB.exams&&DB.exams.length&&DB.questions.some(function(q){return String(q.examId)===String(id)})}catch(e){}
-    if(!has&&tries++<40){setTimeout(wait,400);return}
-    var ex=null;try{ex=DB.exams.find(function(e){return String(e.id)===String(id)})}catch(e){}
-    if(!ex||kind==='result'){try{goExams('')}catch(e){}return}
-    try{startExam(ex.id)}catch(e){}
+    var r=findExamByRoute(rest),has=false;
+    if(r){try{has=DB.questions.some(function(q){return String(q.examId)===String(r.ex.id)})}catch(e){}}
+    if((!r||!has)&&tries++<40){setTimeout(wait,400);return}
+    if(!r||r.kind==='result'||!has){try{goExams('')}catch(e){}return}
+    try{startExam(r.ex.id)}catch(e){}
   })();
 }
-
 function bootRoute(){
   var p=null;try{p=sessionStorage.getItem('ae_route');if(p)sessionStorage.removeItem('ae_route')}catch(e){}
   p=(p||location.pathname||'/').split('?')[0].replace(/\/+$/,'')||'/';
@@ -7871,7 +7887,7 @@ function bootRoute(){
     return;
   }
   try{history.replaceState(history.state,'',p+location.search)}catch(e){}
-  if(em){openExamRoute(em[1]||'exam',decodeURIComponent(em[2]));return}
+  if(em){openExamRoute(em[1]);return}
   var tries=0;(function attempt(){tries++;try{hit[2]()}catch(e){}setTimeout(function(){var a=document.querySelector('.page.active');if((!a||a.id!=='page-'+hit[1])&&tries<3)attempt()},900)})();
 }
 if(document.readyState==='complete')setTimeout(bootRoute,500);else window.addEventListener('load',function(){setTimeout(bootRoute,500)});

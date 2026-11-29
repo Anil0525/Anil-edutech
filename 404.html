@@ -14,9 +14,9 @@
     '/free-quizzes','/study-notes','/saved-questions','/my-doubts','/reported-questions',
     '/activate-products','/teacher-training','/our-selections'];
   var p = location.pathname.replace(/\/+$/, '') || '/';
-  if (routes.indexOf(p) > -1) {
+  if (routes.indexOf(p) > -1 || /^\/exam-(?:(?:instructions|result)-)?[^\/]+$/.test(p)) {
     try { sessionStorage.setItem('ae_route', p); } catch (e) {}
-    location.replace('/' + location.search);
+    location.replace('/' + location.search + location.hash);
   }
 })();
 </script>

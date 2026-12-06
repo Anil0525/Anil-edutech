@@ -1147,6 +1147,7 @@ body.ae2-md-open #aeFloatWrap,body.ae2-md-open #aeCtaFab{display:none!important}
       <button class="nav-btn" id="nav-scorecalc" onclick="goScoreCalc();closeMenu()">🧮 <span>Score</span></button>
       <button class="nav-btn" id="nav-videos" onclick="goVideos();closeMenu()">🎥 <span>Videos</span></button>
       <button class="nav-btn" id="nav-books" onclick="goBooks();closeMenu()">📚 <span>Books</span></button>
+      <button class="nav-btn" id="nav-community-pdfs" onclick="goCommunityPdfs();closeMenu()">📤 <span>Community PDFs</span></button>
       <button class="nav-btn" id="nav-support" onclick="goSupport();closeMenu()">🆘 <span>Support</span></button>
       <button class="nav-btn" id="nav-admin" onclick="goAdmin();closeMenu()">⚙️ <span>Admin</span></button>
       <button class="nav-btn" id="nav-premium-btn" onclick="openPricing();closeMenu()"
@@ -2244,7 +2245,26 @@ body.ae2-md-open #aeFloatWrap,body.ae2-md-open #aeCtaFab{display:none!important}
   </div>
 
   <!-- BADGES & ACHIEVEMENTS PAGE -->
-  <div id="page-badges" class="page">
+  <div id="page-community-pdfs" class="page"><div class="section">
+      <div class="section-title">📚 Community PDFs</div>
+      <div class="section-sub">Students share chesina useful notes &amp; books — free ga open cheyandi. Meeru kuda upload cheyochu!</div>
+      <button class="btn-primary" onclick="_cpd.form()">📤 PDF Upload చేయండి</button>
+      <div id="cpd-form" class="cpd-card" style="display:none;margin-top:12px">
+        <input id="cpd-t" class="cpd-in" maxlength="120" placeholder="PDF title (ఉదా: APPSC Polity Notes)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="cpd-e" class="cpd-in" style="flex:1;min-width:130px"></select><select id="cpd-c" class="cpd-in" style="flex:1;min-width:130px"></select></div>
+        <textarea id="cpd-d" class="cpd-in" rows="2" maxlength="300" placeholder="చిన్న description (optional)"></textarea>
+        <input id="cpd-f" type="file" accept="application/pdf,.pdf" class="cpd-in">
+        <label class="cpd-chk"><input id="cpd-ok" type="checkbox"><span>ఈ PDF నేను create చేశాను లేదా share చేయడానికి నాకు అనుమతి ఉంది. Pirated / paid books upload చేయను.</span></label>
+        <div id="cpd-bar" style="display:none;height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div id="cpd-bi" style="height:100%;width:0;background:var(--primary)"></div></div>
+        <div style="font-size:11.5px;color:var(--text3)">PDF only · Max 50 MB · Upload అయిన వెంటనే అందరికీ కనిపిస్తుంది</div>
+        <button id="cpd-go" class="btn-primary" onclick="_cpd.up()">⬆ Upload</button>
+      </div>
+      <div id="cpd-tabs" class="cpd-tabs"></div>
+      <input id="cpd-q" class="cpd-in" placeholder="🔍 Search PDFs..." oninput="_cpd.s(this.value)">
+      <div id="cpd-chips" class="cpd-tabs"></div>
+      <div id="cpd-list"></div>
+    </div></div>
+    <div id="page-badges" class="page">
     <div class="section">
       <div class="section-title">🏅 Badges & Achievements</div>
       <div class="section-sub">మీరు సాధించిన badges చూడండి — మరిన్ని earn చేయండి!</div>
@@ -8076,6 +8096,118 @@ window.ae2={acpSave:acpSave,acpEdit:acpEdit,acpToggle:acpToggle,acpDelete:acpDel
   playerSave:function(){var q=curQ();if(q){toggleSave(q);refreshPlayerBtns()}},playerReport:function(){reportModal(curQ())}};
 })();
 
+</script>
+<style>
+.cpd-card{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.cpd-in{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:13.5px;margin:6px 0}
+.cpd-card .cpd-in{margin:0}
+.cpd-chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:var(--text2);cursor:pointer}
+.cpd-chk input{margin-top:3px;width:17px;height:17px}
+.cpd-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cpd-t{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg);color:var(--text2);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.cpd-t.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.cpd-row{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cpd-i{font-size:26px}.cpd-body{flex:1;min-width:180px}
+.cpd-name{font-weight:800;font-size:14px;color:var(--text);word-break:break-word}
+.cpd-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:11px;color:var(--text3);font-weight:700;align-items:center}
+.cpd-p{padding:2px 8px;border-radius:20px;background:rgba(26,115,232,.12);color:var(--primary)}
+.cpd-desc{font-size:12px;color:var(--text3);margin-top:4px}
+.cpd-act{display:flex;gap:6px;flex-wrap:wrap}
+.cpd-b{padding:8px 14px;border-radius:10px;background:var(--primary);color:#fff;font-weight:800;font-size:12.5px;text-decoration:none;border:none;cursor:pointer;font-family:inherit}
+.cpd-b2{padding:8px 12px;border-radius:10px;background:transparent;color:var(--text2);font-weight:700;font-size:12px;border:1.5px solid var(--border);cursor:pointer;font-family:inherit}
+.cpd-st{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.cpd-pending{background:rgba(245,158,11,.15);color:#d97706}.cpd-approved{background:rgba(16,185,129,.15);color:#059669}.cpd-rejected{background:rgba(239,68,68,.15);color:#dc2626}
+.cpd-m{text-align:center;padding:30px 10px;color:var(--text3);font-size:13px;font-weight:600}
+</style>
+<script>
+(function(){
+var T="ae_user_pdfs",B="ae-user-pdfs",MAX=52428800,ADM="anilsagaram1370@gmail.com";
+var EX=["TSPSC","APPSC","SSC","Banking","RRB","GK","Other"],CT=["Study Notes","Book","Previous Paper","Syllabus","Other"];
+var S={tab:"all",q:"",ex:"",n:24,all:[],mine:[],pend:[]},busy=false;
+function g(i){return document.getElementById(i)}
+function me(){try{return getCurrentUser()}catch(e){return null}}
+function adm(){var x=me();return !!x&&String(x.gmail||"").toLowerCase()===ADM}
+function mb(n){return (n/1048576).toFixed(1)+" MB"}
+function okId(i){return /^[0-9a-f-]{36}$/i.test(String(i))}
+async function hd(j){var h=Object.assign({},await _aeWriteHdr());if(j)h["Content-Type"]="application/json";return h}
+async function get(p){try{var r=await fetch(SB_URL+"/rest/v1/"+p,{headers:await hd()});var d=r.ok?await r.json():[];return Array.isArray(d)?d:[]}catch(e){return[]}}
+async function rpc(n,id){try{var r=await fetch(SB_URL+"/rest/v1/rpc/"+n,{method:"POST",headers:await hd(true),body:JSON.stringify({p_id:id})});return r.ok}catch(e){return false}}
+function need(){if(me())return true;toast("⚠️ ముందు Login చేయండి","warn");openSubModal(function(){});return false}
+async function load(){
+  var x=me(),l=g("cpd-list");if(l)l.innerHTML='<div class="cpd-m">⏳ Loading...</div>';
+  S.all=await get(T+"?select=*&status=eq.approved&order=created_at.desc&limit=300");
+  S.mine=x&&okId(x.sbUserId)?await get(T+"?select=*&uploader_id=eq."+x.sbUserId+"&order=created_at.desc&limit=100"):[];
+  S.pend=adm()?await get(T+"?select=*&status=eq.pending&order=created_at.asc&limit=100"):[];
+  draw();
+}
+function card(p,m){
+  if(!okId(p.id))return"";
+  var id=p.id,url=sanitizeUrl(p.file_url),st="",b="";
+  if(m==="mine")st='<span class="cpd-st cpd-'+escHtml(p.status)+'">'+({pending:"🚩 Hidden (reported)",approved:"✅ Approved",rejected:"❌ Rejected"}[p.status]||escHtml(p.status))+'</span>';
+  var open=url?'<a class="cpd-b" href="'+escHtml(url)+'" target="_blank" rel="noopener noreferrer"'+(m==="all"?' onclick="_cpd.dl(\''+id+'\')"':'')+'>📄 Open PDF</a>':"";
+  if(m==="all")b=open+'<button class="cpd-b2" onclick="_cpd.rep(\''+id+'\')">🚩 Report</button>'+(adm()?'<button class="cpd-b2" onclick="_cpd.del(\''+id+'\')">🗑 Delete</button>':'');
+  if(m==="mine")b=(p.status==="approved"?open:"")+'<button class="cpd-b2" onclick="_cpd.del(\''+id+'\')">🗑 Delete</button>';
+  if(m==="pend")b=open+'<button class="cpd-b" style="background:#059669" onclick="_cpd.ok(\''+id+'\')">✅ Restore</button><button class="cpd-b2" onclick="_cpd.del(\''+id+'\')">❌ Delete</button>';
+  return '<div class="cpd-row"><div class="cpd-i">📄</div><div class="cpd-body"><div class="cpd-name">'+escHtml(p.title)+'</div><div class="cpd-meta">'+(p.exam?'<span class="cpd-p">'+escHtml(p.exam)+'</span>':'')+'<span>'+escHtml(p.category||"")+'</span><span>'+mb(p.file_size||0)+'</span><span>👤 '+escHtml(p.uploader_name||"Student")+'</span>'+(m==="all"&&p.downloads?'<span>⬇ '+(+p.downloads||0)+'</span>':'')+st+'</div>'+(p.description?'<div class="cpd-desc">'+escHtml(p.description)+'</div>':'')+'</div><div class="cpd-act">'+b+'</div></div>';
+}
+function draw(){
+  var t=[["all","📚 All PDFs"],["mine","📁 My uploads ("+S.mine.length+")"]];
+  if(adm())t.push(["pend","🚩 Reported ("+S.pend.length+")"]);
+  g("cpd-tabs").innerHTML=t.map(function(a){return '<button class="cpd-t'+(S.tab===a[0]?' on':'')+'" onclick="_cpd.tab(\''+a[0]+'\')">'+a[1]+'</button>'}).join("");
+  g("cpd-chips").style.display=S.tab==="all"?"flex":"none";g("cpd-q").style.display=S.tab==="all"?"block":"none";
+  g("cpd-chips").innerHTML=[""].concat(EX).map(function(e){return '<button class="cpd-t'+(S.ex===e?' on':'')+'" onclick="_cpd.ex(\''+e+'\')">'+(e||"All")+'</button>'}).join("");
+  var L=S.tab==="all"?S.all:S.tab==="mine"?S.mine:S.pend;
+  if(S.tab==="all"){var q=S.q.toLowerCase();L=L.filter(function(p){return(!S.ex||p.exam===S.ex)&&(!q||((p.title||"")+" "+(p.description||"")).toLowerCase().indexOf(q)>-1)})}
+  var h=L.slice(0,S.n).map(function(p){return card(p,S.tab)}).join("");
+  if(L.length>S.n)h+='<div style="text-align:center"><button class="cpd-b2" onclick="_cpd.more()">ఇంకా చూపించు ↓</button></div>';
+  g("cpd-list").innerHTML=h||'<div class="cpd-m">'+(S.tab==="all"?"ఇంకా PDFs లేవు. మొదటి PDF మీరే upload చేయండి! 🙌":S.tab==="mine"?"మీరు ఇంకా ఏ PDF upload చేయలేదు.":"Reported PDFs ఏమీ లేవు ✅")+'</div>';
+}
+function upXhr(path,file,tok,cb){return new Promise(function(res,rej){
+  var x=new XMLHttpRequest();x.open("POST",SB_URL+"/storage/v1/object/"+B+"/"+path);
+  x.setRequestHeader("apikey",SB_KEY);x.setRequestHeader("Authorization","Bearer "+tok);x.setRequestHeader("Content-Type","application/pdf");
+  x.upload.onprogress=function(e){if(e.lengthComputable)cb(Math.round(e.loaded/e.total*100))};
+  x.onload=function(){x.status===200||x.status===201?res():rej(new Error(x.status===413?"File చాలా పెద్దది":"Upload failed ("+x.status+")"))};
+  x.onerror=function(){rej(new Error("Network error"))};x.send(file)})}
+async function delFile(path){try{await fetch(SB_URL+"/storage/v1/object/"+B+"/"+encodeURI(path),{method:"DELETE",headers:await hd()})}catch(e){}}
+var C=window._cpd={
+  form:function(){if(!need())return;var f=g("cpd-form");f.style.display=f.style.display==="none"?"flex":"none";
+    g("cpd-e").innerHTML=EX.map(function(e){return '<option>'+e+'</option>'}).join("");g("cpd-c").innerHTML=CT.map(function(e){return '<option>'+e+'</option>'}).join("")},
+  tab:function(t){S.tab=t;S.n=24;draw()},ex:function(e){S.ex=e;S.n=24;draw()},s:function(v){S.q=v||"";S.n=24;draw()},more:function(){S.n+=24;draw()},
+  dl:function(id){rpc("ae_pdf_download",id)},
+  rep:async function(id){if(!need())return;if(!confirm("ఈ PDF ని report చేయాలా? (Pirated / తప్పు content అయితేనే)"))return;
+    toast(await rpc("ae_pdf_report",id)?"🚩 Report చేశారు, ధన్యవాదాలు!":"Report కాలేదు. మళ్ళీ try చేయండి.","info");load()},
+  del:async function(id){var p=S.all.concat(S.mine,S.pend).filter(function(a){return a.id===id})[0];if(!p||!confirm("PDF ని delete చేయాలా?"))return;
+    await delFile(p.file_path);
+    var r=await fetch(SB_URL+"/rest/v1/"+T+"?id=eq."+id,{method:"DELETE",headers:await hd()});
+    toast(r.ok?"🗑 Deleted":"Delete కాలేదు","info");load()},
+  ok:async function(id){var r=await fetch(SB_URL+"/rest/v1/"+T+"?id=eq."+id,{method:"PATCH",headers:Object.assign(await hd(true),{Prefer:"return=minimal"}),body:JSON.stringify({status:"approved"})});
+    toast(r.ok?"✅ Approved — ఇప్పుడు అందరికీ కనిపిస్తుంది":"Approve కాలేదు (admin email తో login అయ్యారా?)",r.ok?"success":"error");load()},
+  up:async function(){
+    if(busy||!need())return;
+    var title=g("cpd-t").value.trim(),f=g("cpd-f").files[0],x=me();
+    if(title.length<3)return toast("⚠️ Title రాయండి (min 3 letters)","warn");
+    if(!f)return toast("⚠️ PDF file select చేయండి","warn");
+    if(!/\.pdf$/i.test(f.name))return toast("⚠️ PDF file మాత్రమే","warn");
+    if(f.size>MAX)return toast("⚠️ File చాలా పెద్దది ("+mb(f.size)+"). 50 MB లోపు PDF పెట్టండి.","error");
+    if(!g("cpd-ok").checked)return toast("⚠️ Checkbox tick చేయండి","warn");
+    if(!okId(x.sbUserId))return toast("⚠️ మళ్ళీ Login చేసి try చేయండి","warn");
+    try{if((await f.slice(0,5).text())!=="%PDF-")return toast("⚠️ ఇది valid PDF కాదు","error")}catch(e){}
+    busy=true;var btn=g("cpd-go"),bar=g("cpd-bar"),bi=g("cpd-bi");btn.disabled=true;btn.textContent="⏳ Uploading...";bar.style.display="block";
+    var path=x.sbUserId+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+".pdf";
+    try{
+      var tok=await _aeUserToken();if(!tok)throw new Error("Session expire అయింది. మళ్ళీ login చేయండి");
+      await upXhr(path,f,tok,function(p){bi.style.width=p+"%";btn.textContent="⏳ "+p+"%"});
+      var row={status:"approved",title:title,category:g("cpd-c").value,exam:g("cpd-e").value,description:g("cpd-d").value.trim()||null,file_url:SB_URL+"/storage/v1/object/public/"+B+"/"+path,file_path:path,file_size:f.size,uploader_name:x.name||"Student",uploader_gmail:x.gmail||null};
+      var r=await fetch(SB_URL+"/rest/v1/"+T,{method:"POST",headers:Object.assign(await hd(true),{Prefer:"return=minimal"}),body:JSON.stringify(row)});
+      if(!r.ok){await delFile(path);throw new Error("Save కాలేదు ("+r.status+")")}
+      toast("✅ Upload అయింది! ఇప్పుడు అందరికీ కనిపిస్తుంది.","success",5000);
+      g("cpd-t").value="";g("cpd-d").value="";g("cpd-f").value="";g("cpd-ok").checked=false;g("cpd-form").style.display="none";S.tab="all";load();
+    }catch(e){toast("❌ "+(e.message||"Upload failed"),"error",5000)}
+    busy=false;btn.disabled=false;btn.textContent="⬆ Upload";bar.style.display="none";bi.style.width="0"
+  }
+};
+window.goCommunityPdfs=function(){try{stopTimer()}catch(e){}showPage("community-pdfs");S.tab="all";load()};
+})();
 </script>
 </body>
 </html>

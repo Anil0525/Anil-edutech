@@ -8263,5 +8263,11 @@ window.goCommunityPdfs=function(){try{localStorage.setItem("ae_cpd_seen","1")}ca
 <script>
 (function(){try{if(localStorage.getItem("ae_cpd_seen"))document.querySelectorAll(".cpd-nb").forEach(function(n){n.remove()})}catch(e){}})();
 </script>
+<style id="cpd-mobile-menu">
+@media(max-width:640px){
+#nav-scorecalc,#nav-support{display:none!important}
+nav .nav-links.open #nav-community-pdfs{order:-1;grid-column:1/-1;justify-content:center;background:linear-gradient(135deg,#4F46E5,#7C3AED)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px rgba(79,70,229,.35)}
+}
+</style>
 </body>
 </html>

@@ -7800,6 +7800,8 @@ function buildDrawer(){
   h+=u?'<div class="ae2-md-user">👤 '+H(u.name||'Student')+(u.isPremium?' <span class="ae2-badge on">Premium</span>':'')+'</div>':'<button class="ae2-md-login" onclick="ae2.closeDrawer();openSubModal()">🔐 Login / Register (Free)</button>';
   if(!(u&&u.isPremium))h+='<button class="ae2-md-prem" onclick="ae2.mdGo(-1)">👑 Premium Pass</button>';
   items.forEach(function(it){
+    /* menu nundi teesesinavi: ee list lo peru teesesthe malli vasthundi */
+    if(/^(Live Tests|GK & Current Affairs|Rank Predictor|Free Quizzes|SuperCoaching|Live Classes|Dark \/ Light mode|Activate Products|Reported Questions|Teacher Training Program|Our Selections)$/.test(it[2])||(it[2]==='Pass'&&!(u&&u.isPremium)))return;
     if(it.length===1){h+='<div class="ae2-md-lab">'+it[0]+'</div>';return}
     var i=MD_FN.push(it[4])-1;
     h+='<a href="#" class="ae2-md-item" onclick="event.preventDefault();ae2.mdGo('+i+')"><span class="ae2-md-ic">'+it[1]+'</span><span class="ae2-md-tx">'+it[2]+'</span>'+it[3]+'</a>';
@@ -8319,6 +8321,17 @@ input[placeholder*="WhatsApp Mobile Number"]::placeholder{font-size:13px}
 #video-sort{width:164px!important;min-width:164px!important;flex:0 0 164px!important;padding-left:8px!important;padding-right:4px!important;font-size:14px!important}
 #page-community-pdfs .cpd-hc .cpd-cta{width:100%;justify-content:center;text-align:center;margin:8px 0 0!important}
 }
+</style>
+<style id="ae-menu-design">
+#ae2-md{background:var(--surface)!important;border-radius:0 20px 20px 0;box-shadow:8px 0 32px rgba(15,23,42,.25)}
+#ae2-md .ae2-md-top{background:linear-gradient(135deg,#1A73E8,#6D28D9);border-radius:0 20px 0 0;padding-bottom:16px;margin-bottom:12px}
+#ae2-md .ae2-md-x{color:#fff;background:rgba(255,255,255,.18);border-radius:50%;width:36px;height:36px}
+#ae2-md .ae2-md-user{color:var(--text)}
+#ae2-md .ae2-md-login{background:var(--surface);color:#1A73E8;border:1.5px solid #1A73E8}
+#ae2-md .ae2-md-lab{color:var(--text3);border-top:1px solid var(--border);margin-top:8px;padding-top:14px}
+#ae2-md .ae2-md-item{color:var(--text);margin:2px 10px;padding:8px 10px;border-radius:12px;min-height:44px}
+#ae2-md .ae2-md-item:active,#ae2-md .ae2-md-item:hover{background:var(--card2);color:#1A73E8}
+#ae2-md .ae2-md-ic{width:32px;height:32px;line-height:32px;border-radius:10px;background:var(--card2);font-size:16px}
 </style>
 </body>
 </html>

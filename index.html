@@ -8307,5 +8307,18 @@ nav .nav-links.open #nav-community-pdfs{order:-1;grid-column:1/-1;justify-conten
   document.addEventListener("visibilitychange",()=>{document.visibilityState==="visible"&&syncPremium()});
 })();
 </script>
+<style id="ae-mobile-align">
+/* popups nav (9999) paina undali, lekapothe close button nav venaka dakkuntundi */
+#pricing-overlay,.sub-overlay{z-index:10001!important}
+.ae-toast-wrap{z-index:10002!important}
+body:has(#pricing-overlay.show) #aeFloatWrap,body:has(.sub-overlay.show) #aeFloatWrap,body:has(.analytics-overlay.show) #aeFloatWrap{display:none!important}
+#pricing-overlay .pricing-close{z-index:50!important;width:36px;height:36px;top:10px;right:10px}
+@media(max-width:640px){
+input[placeholder*="WhatsApp Mobile Number"]::placeholder{font-size:13px}
+#exam-sort{width:auto!important;min-width:112px!important;max-width:140px!important;flex:0 0 auto}
+#video-sort{width:164px!important;min-width:164px!important;flex:0 0 164px!important;padding-left:8px!important;padding-right:4px!important;font-size:14px!important}
+#page-community-pdfs .cpd-hc .cpd-cta{width:100%;justify-content:center;text-align:center;margin:8px 0 0!important}
+}
+</style>
 </body>
 </html>

@@ -5698,8 +5698,8 @@ body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae
 .rr-ins-ft{flex:0 0 auto;border-top:1px solid #aaa;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;min-height:84px}
 .rr-btn{background:#fff;border:1px solid #aaa;padding:9px 20px;font-weight:bold;font-size:14px;color:#111;cursor:pointer;font-family:Arial,Helvetica,sans-serif}
 .rr-btn:hover{background:#f2f2f2}
-.rr-ready{background:#5aafd6;border:0;color:#fff;padding:12px 22px;font-size:14px;cursor:pointer;opacity:.7;cursor:not-allowed}
-.rr-ready.on{opacity:1;background:#2f9bd6;cursor:pointer}
+.rr-ready{background:#9ccae4!important;border:0;color:#fff;padding:12px 22px;font-size:14px;font-weight:bold;cursor:not-allowed;opacity:1}
+.rr-ready.on{background:#1b7bb0!important;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .rr-i2-top{display:flex;justify-content:flex-end;font-family:"Times New Roman",serif;font-size:14px;padding:4px 10px 0;flex:0 0 auto}
 .rr-i2-top select{font-size:13px;margin-left:4px}
 .rr-ins-title{font-family:Calibri,Candara,"Segoe UI",Arial,sans-serif;font-size:44px;color:#1c3a6e;text-align:center;font-weight:normal;margin:20px 0 0;padding-bottom:16px;border-bottom:2px solid #3b69b0;line-height:1.1}
@@ -5855,7 +5855,7 @@ body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae
             <div class="dl">Choose your default language : <select id="rr-deflang" onchange="rrbReady()"><option value="">-- Select --</option></select></div>
             <div class="red">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</div>
             <label class="ck"><input type="checkbox" id="rr-agree" onchange="rrbReady()"><span>I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of / not wearing / not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall.I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to disciplinary action, which may include ban from future Tests / Examinations</span></label>
-            <div class="bt"><button class="rr-btn" onclick="rrbToInstr1Back()">&lt;&nbsp; Previous</button><button class="rr-ready" id="rr-begin" onclick="rrbBegin()">I am ready to begin</button><span style="width:90px"></span></div>
+            <div class="bt"><button class="rr-btn" onclick="rrbToInstr1Back()">&lt;&nbsp; Previous</button><button type="button" class="rr-ready" id="rr-begin" onclick="rrbBegin()">I am ready to begin</button><span style="width:90px"></span></div>
           </div>
         </div>
         <div class="rr-ins-side"><div class="top"></div><div class="ph"><svg class="rr-av"><use href="#rr-av"/></svg></div></div>
@@ -5922,11 +5922,18 @@ function isGroupD(e){return /group\s*-?\s*d|level\s*-?\s*1|\bRRC\b/i.test((e&&e.
 function prepare(e,t){
   var base=["reasoning","arithmetic","ga","english","science"];
   var qs=t.map(function(q){return Object.assign({},q)});
-  var has=qs.some(function(q){return q.section&&q.section!=="ga"});
-  if(!has&&e.sections){
+  var cfg=e.sections||{},cfgSum=0;
+  base.forEach(function(k){cfgSum+=(+cfg[k]||0)});
+  var tagged={},distinctTags=0;
+  qs.forEach(function(q){var k=q.section||"ga";if(!tagged[k]){tagged[k]=0;distinctTags++}tagged[k]++});
+  var tagsMatch=cfgSum>0&&base.every(function(k){return (tagged[k]||0)===(+cfg[k]||0)});
+  /* Section tags in DB are unreliable (untagged = "ga"). If exam config (sections) fully covers the paper but tags disagree,
+     assign by config in DB order (reasoning -> arithmetic -> ga -> english -> science), same rule as the normal engine. */
+  var byConfig=cfgSum>0&&!tagsMatch&&(cfgSum===qs.length||distinctTags<2);
+  if(byConfig){
     var o=0;
-    base.forEach(function(k){var n=e.sections[k]||0;for(var i=0;i<n&&o<qs.length;i++,o++)qs[o].section=k});
-    if(o<qs.length){var last=base.slice().reverse().find(function(k){return (e.sections[k]||0)>0})||"ga";for(;o<qs.length;o++)qs[o].section=last}
+    base.forEach(function(k){var n=+cfg[k]||0;for(var i=0;i<n&&o<qs.length;i++,o++)qs[o].section=k});
+    if(o<qs.length){var last=base.slice().reverse().find(function(k){return (+cfg[k]||0)>0})||"ga";for(;o<qs.length;o++)qs[o].section=last}
   }
   qs.forEach(function(q){if(!q.section)q.section="ga"});
   var distinct={};qs.forEach(function(q){distinct[q.section]=1});
@@ -6038,9 +6045,20 @@ window.rrbReady=function(){
   $("rr-begin").classList.toggle("on",ok);
 };
 window.rrbBegin=function(){
-  var l=$("rr-deflang").value;
-  if(!l||!$("rr-agree").checked)return;
-  rrb.lang=l;launch(false);
+  var l=$("rr-deflang").value,ck=$("rr-agree").checked;
+  if(!l||!ck){
+    $("rr-deflang").style.outline=l?"":"2px solid #e00";
+    $("rr-agree").parentNode.style.outline=ck?"":"2px solid #e00";
+    try{toast(!l?"Please choose your default language":"Please tick the declaration checkbox","warn")}catch(x){}
+    return;
+  }
+  $("rr-deflang").style.outline="";$("rr-agree").parentNode.style.outline="";
+  rrb.lang=l;
+  try{launch(false)}catch(err){
+    console.error("[RRB] launch failed",err);
+    rrb.running=false;try{stopTimer()}catch(x){}
+    alert("Exam start error: "+(err&&err.message?err.message:err)+"\nPlease screenshot this and report.");
+  }
 };
 function resume(e,t){
   ident();

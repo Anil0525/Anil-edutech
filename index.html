@@ -5714,6 +5714,9 @@ body:has(#page-exam-rrb.active) .ae-float-wrap,body:has(#page-exam-rrb.active) #
 .rr-i2-ft .ck input{margin-top:3px}
 .rr-i2-ft .bt{display:flex;justify-content:space-between;align-items:center;padding:12px 6px 4px}
 /* quiz */
+body:has(#page-exam-rrb.active) nav{display:none!important}
+#page-exam-rrb.ap .rr-banner{display:none}
+#page-exam-rrb.ap #rr-s-i1::before,#page-exam-rrb.ap #rr-s-i2::before{content:"";flex:0 0 46px;background:#3b5998}
 .rr-bar{flex:0 0 auto;background:#2f2f2f;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 10px;height:30px;font-size:12px;font-weight:bold}
 .rr-bar .ti{color:#ffeb00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
 .rr-bar .lk{display:flex;gap:18px}.rr-bar .lk span{cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
@@ -5939,7 +5942,21 @@ function $(i){return document.getElementById(i)}
 function esc(s){return typeof escHtml==="function"?escHtml(s==null?"":s):String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function pad2(n){return String(n).padStart(2,"0")}
 
+var ALL_LANGS=LANGS;
+function isAP(e){return !!e&&(String(e.cat||"").toUpperCase()==="APPSC"||/\bAPPSC\b/i.test(e.name||""))}
+function setAP(e){var a=isAP(e);$("page-exam-rrb").classList.toggle("ap",a);LANGS=a?[["en","English"],["te","Telugu"]]:ALL_LANGS}
+function apPrepare(e,t){
+  var nm=/history|geograph|polity|constitution|econom/i.test(e.name||"")?e.name:"General Studies and General Abilities";
+  var qs=t.map(function(q){return Object.assign({},q,{section:"ap"})});
+  return {qs:qs,secs:[{key:"ap",name:nm,idxs:qs.map(function(q,i){return i})}]};
+}
+function apInstr(e){
+  var n=rrb.qs.length,qm=e.qmark||1,nm=e.nmark||0,T=e.time||90;
+  var li=["You will be given <b>"+T+" minutes</b> to attempt "+n+" questions.","Calculators, mobile phones and other electronic gadgets are not allowed.","Choose your default language from the list below. You can view any question in the other language at any time.","If the English and Telugu versions differ, the English version is final.",nm>0?"Each wrong answer carries a penalty of "+fmtNum(Math.round(nm*100)/100)+" mark.":"There is no negative marking.","Questions are shown one at a time. Each question has 4 options; select one.","The exam is submitted automatically when the time ends."];
+  return '<h1 class="rr-ins-title" data-tr>Important Instructions (Mock Test CBRT)</h1><p data-tr>This is a mock test meant only for exam practice.</p><ol style="line-height:1.9"><li><b>Name of the Test: '+esc(e.name||"")+'</b></li><li><span data-tr>The question paper has objective type questions as follows:</span><table class="rr-ptbl"><tr><th>Sr. No.</th><th>Name of the Paper</th><th>No. of Questions</th><th>Marks</th></tr><tr><td>1</td><td>'+esc(rrb.secs[0].name)+'</td><td>'+n+'</td><td>'+fmtNum(n*qm)+'</td></tr></table></li>'+li.map(function(x){return "<li data-tr>"+x+"</li>"}).join("")+'</ol>';
+}
 window._isRRBExam=function(e){
+  if(isAP(e))return true;
   if(!e)return false;
   var c=String(e.cat||"").toUpperCase();
   if(c==="SSC")return false;
@@ -5949,6 +5966,7 @@ window._isRRBExam=function(e){
 /* ---------- prepare questions + sections ---------- */
 function isGroupD(e){return /group\s*-?\s*d|level\s*-?\s*1|\bRRC\b/i.test((e&&e.name)||"")}
 function prepare(e,t){
+  if(isAP(e))return apPrepare(e,t);
   var base=["reasoning","arithmetic","ga","english","science"];
   var qs=t.map(function(q){return Object.assign({},q)});
   var cfg=e.sections||{},cfgSum=0;
@@ -6031,6 +6049,7 @@ function instr1HTML(e,n){
   '<p style="margin:0 0 6px 80px">To view the image provided in the question in a bigger size, click on the image and rotate the scrolling wheel on the mouse.</p>';
 }
 function instr2HTML(e){
+  if(isAP(e))return apInstr(e);
   var qm=e.qmark||1,nm=e.nmark||0,tq=rrb.qs.length,tm=0;
   var rows=rrb.secs.map(function(s,i){var m=s.idxs.length*qm;tm+=m;return '<tr><td>'+(i+1)+'</td><td data-tr>'+esc(s.name)+'</td><td>'+s.idxs.length+'</td><td>'+fmtNum(m)+'</td></tr>'}).join("");
   return '<h1 class="rr-ins-title" data-tr>Candidate Important Instructions</h1>'+
@@ -6053,7 +6072,7 @@ window.rrbTrInstr=function(code){
 
 /* ---------- flow ---------- */
 function start(e,t){
-  ident();
+  ident();setAP(e);
   var p=prepare(e,t);
   rrb.cur=e;rrb.qs=p.qs;rrb.secs=p.secs;rrb.visited={};rrb.sel=null;rrb.running=false;
   exam.current=e;exam.questions=rrb.qs;exam.idx=0;exam.answers={};exam.review={};exam.timeLeft=60*(e.time||90);exam._alertedMin=false;exam._isSubmitting=false;
@@ -6064,7 +6083,7 @@ function start(e,t){
   $("rr-i2-body").innerHTML=instr2HTML(e);
   fillLangSelect($("rr-i2-view"),false);fillLangSelect($("rr-deflang"),true);
   $("rr-agree").checked=false;rrbReady();
-  showScreen("login");openPage();
+  showScreen(isAP(e)?"i1":"login");openPage();
 }
 window.rrbToInstr1=function(){showScreen("i1");$("rr-i1-body").scrollTop=0};
 window.rrbToInstr1Back=function(){showScreen("i1")};
@@ -6090,7 +6109,7 @@ window.rrbBegin=function(){
   }
 };
 function resume(e,t){
-  ident();
+  ident();setAP(e);
   var p=prepare(e,t);
   rrb.cur=e;rrb.qs=p.qs;rrb.secs=p.secs;rrb.sel=null;
   exam.current=e;exam.questions=rrb.qs;
@@ -6104,8 +6123,8 @@ function resume(e,t){
 }
 function launch(isResume){
   var e=rrb.cur;
-  $("rr-bar-title").textContent=e.name||"";
-  $("rr-extab").textContent=e.name||"";
+  $("rr-bar-title").textContent=isAP(e)?"APPSC Mock Test":e.name||"";
+  $("rr-extab").textContent=isAP(e)?rrb.secs[0].name:e.name||"";
   $("rr-cname").textContent=rrb.name;
   var nm=e.nmark||0,qm=e.qmark||1;
   $("rr-marks").textContent="Marks for correct answer: "+fmtNum(qm)+" |Negative Marks: "+fmtNum(nm);

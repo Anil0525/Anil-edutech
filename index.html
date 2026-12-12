@@ -5652,6 +5652,7 @@ document.addEventListener("DOMContentLoaded",function(){var e=document.getElemen
 #page-exam-rrb.active{display:flex!important;flex-direction:column;position:fixed;inset:0;z-index:9990;background:#fff;animation:none!important;font-family:Arial,Helvetica,sans-serif;color:#222;height:100vh;height:100dvh;overflow:hidden}
 body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae-fest-pop,body:has(#page-exam-rrb.active) #ae-renew-banner{display:none!important}
 #page-exam-rrb *{box-sizing:border-box}
+body:has(#page-exam-rrb.active) .ae-float-wrap,body:has(#page-exam-rrb.active) #ae-wa-btn,body:has(#page-exam-rrb.active) .ae-cta-fab,body:has(#page-exam-rrb.active) .mob-bottom-nav,body.rrb-on .ae-float-wrap,body.rrb-on #ae-wa-btn,body.rrb-on .ae-cta-fab,body.rrb-on .mob-bottom-nav{display:none!important}
 .rr-banner{flex:0 0 auto;margin:6px 10px 4px;border:2px solid #222;display:flex;align-items:center;justify-content:space-between;padding:3px 10px;background:#fff;min-height:46px}
 .rr-banner .rr-bt{flex:1;text-align:center;font-family:"Times New Roman",Times,serif;font-weight:bold;letter-spacing:1.5px;line-height:1.25;color:#222}
 .rr-banner .rr-bt .l1{font-size:13px}.rr-banner .rr-bt .l2{font-size:13px;word-break:break-word}
@@ -5727,6 +5728,7 @@ body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae
 .rr-secrow{background:#fff;padding:0 6px;flex:0 0 auto}
 .rr-sechd{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:bold;padding:9px 6px 6px 6px}
 .rr-sechd .tm{font-size:14px;color:#111}
+.rr-palbtn{display:none;background:#1b7bb0;color:#fff;border:0;border-radius:3px;font-size:12px;font-weight:bold;padding:5px 10px;cursor:pointer}
 .rr-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 8px;border-bottom:1px solid #ddd;margin:0 -6px;padding-left:6px}
 .rr-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfd8e0;background:#fff;color:#1b7bb0;font-weight:bold;font-size:12px;padding:6px 8px;border-radius:3px;cursor:pointer;max-width:240px}
 .rr-tab span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5751,6 +5753,7 @@ body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae
 .rr-qfoot .lft{display:flex;gap:8px;flex-wrap:wrap}
 .rr-blue{background:#1b7bb0;color:#fff;border:1px solid #14688f;padding:10px 20px;font-size:14px;cursor:pointer;font-family:Arial,Helvetica,sans-serif;border-radius:2px}
 .rr-blue:hover{background:#156a99}
+.rr-submit{background:#2e9e4f!important;border-color:#25833f!important;min-width:140px;font-weight:bold;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.25)}.rr-submit:hover{background:#25833f!important}
 .rr-side{width:250px;flex:0 0 auto;display:flex;flex-direction:column;background:#eaf4fb;border-left:1px solid #ccc;min-height:0}
 .rr-quiz.rr-sideoff .rr-side{display:none}
 .rr-xclose{display:none;position:absolute;right:4px;top:2px;z-index:3;border:0;background:#1b7bb0;color:#fff;width:26px;height:26px;font-size:18px;line-height:1;cursor:pointer;border-radius:3px}
@@ -5780,7 +5783,7 @@ body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae
 .rr-modal .mb{padding:14px;overflow:auto;font-size:13px;flex:1;min-height:0}
 .rr-modal .mf{padding:10px 14px;border-top:1px solid #ccc;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .rr-sum{border-collapse:collapse;width:100%;font-size:12.5px;margin-bottom:12px}
-.rr-sum th,.rr-sum td{border:1px solid #bbb;padding:6px 8px;text-align:center}.rr-sum th{background:#e6f1f8}.rr-sum td:first-child{text-align:left}
+.rr-sum th,.rr-sum td{border:1px solid #bbb;padding:6px 8px;text-align:center}.rr-sum th{background:#e6f1f8}.rr-sum .hs{display:none}.rr-sum td:first-child{text-align:left}
 .rr-qp h4{margin:14px 0 8px;background:#e6f1f8;padding:6px 10px;font-size:14px;color:#1b4f72}
 .rr-qp .q{font-family:"Times New Roman",Times,"Noto Serif Telugu","Noto Sans Telugu",serif;font-size:15.5px;margin:0 0 14px;line-height:1.4}
 .rr-qp .q div{padding-left:22px}
@@ -5800,6 +5803,32 @@ body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae
  .rr-qfoot{padding:8px}.rr-qfoot .rr-btn,.rr-blue{padding:8px 10px;font-size:12.5px}
  .rr-extab{font-size:11px}.rr-sechd .tm{font-size:13px}
  .rr-bar .ti{max-width:40%}.rr-bar .lk{gap:10px}
+}
+@media (max-width:820px){
+ .rr-ins-main{min-height:0}
+ #rr-s-i2 .rr-ins-main{overflow-y:auto;-webkit-overflow-scrolling:touch}
+ #rr-s-i2 .rr-ins-body{flex:none;overflow:visible;padding-bottom:6px}
+ #rr-s-i2 .rr-i2-ft{flex:none;padding:10px 12px 14px}
+ #rr-s-i2 .rr-i2-top{padding:6px 12px 0}
+ .rr-ins-title{margin-top:10px;padding-bottom:10px}
+ #rr-s-i2 .rr-ins-body>p:first-of-type{margin-top:22px!important;font-size:17px!important}
+ .rr-i2-ft .bt{flex-wrap:wrap;gap:10px;justify-content:space-between}.rr-i2-ft .bt>span{display:none}
+ .rr-ready{flex:1;min-width:150px}
+ .rr-lg-body{align-items:flex-start;padding:24px 14px}
+ .rr-palbtn{display:inline-block}
+ .rr-qfoot{flex-wrap:nowrap;gap:6px;padding:8px 6px}
+ .rr-qfoot .lft{display:contents}
+ .rr-qfoot .rr-btn,.rr-qfoot .rr-blue{flex:1 1 0;min-width:0;padding:9px 3px;font-size:12px;line-height:1.15}
+ .rr-tog{height:40px;margin-top:-20px}
+ .rr-sechd{gap:8px;padding:7px 6px 5px}
+ .rr-tab{font-size:11.5px;padding:5px 7px;max-width:100%}
+ .rr-qtype{font-size:11px;padding:5px 8px}.rr-qtype .l{font-size:11.5px}
+ .rr-view{height:28px}
+ .rr-qhd{font-size:14px}
+ .rr-modal{max-height:94%}.rr-modal .mb{padding:10px}
+ .rr-sum .hf{display:none}.rr-sum .hs{display:inline}.rr-sum{table-layout:fixed;font-size:10.5px}.rr-sum th,.rr-sum td{padding:4px 2px;word-break:break-word}.rr-sum th:first-child,.rr-sum td:first-child{width:27%}
+ .rr-modal .mf .rr-blue,.rr-modal .mf .rr-btn{min-width:90px}
+ .rr-submit{min-width:130px}
 }
 </style>
 
@@ -5869,7 +5898,7 @@ body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae
         <div class="rr-qmain">
           <div class="rr-exwrap"><div class="rr-extab"><span class="t" id="rr-extab"></span><i class="rr-i">i</i></div></div>
           <div class="rr-secrow">
-            <div class="rr-sechd"><span>Sections</span><span class="tm">Time Left : <span id="rr-time">90:00</span></span></div>
+            <div class="rr-sechd"><span>Sections</span><button type="button" class="rr-palbtn" onclick="rrbTogglePanel()">&#9776; Palette</button><span class="tm">Time Left : <span id="rr-time">90:00</span></span></div>
             <div class="rr-tabs" id="rr-tabs"></div>
           </div>
           <div class="rr-qtype"><span class="l">Question Type: MCQ</span><span class="r" id="rr-marks"></span></div>
@@ -5888,7 +5917,7 @@ body:has(#page-exam-rrb.active) #ae-fest-bar,body:has(#page-exam-rrb.active) #ae
           <div class="rr-sectitle" id="rr-sectitle">Section</div>
           <div class="rr-choose">Choose a Question</div>
           <div class="rr-pgrid" id="rr-pgrid"></div>
-          <div style="border-top:1px solid #aaa;padding:12px;text-align:center;background:#eaf4fb;flex:0 0 auto"><button class="rr-blue" style="background:#5fb0dc;border-color:#4a9ccb;min-width:130px" onclick="rrbSubmitAsk()">Submit</button></div>
+          <div style="border-top:1px solid #aaa;padding:12px;text-align:center;background:#eaf4fb;flex:0 0 auto"><button type="button" class="rr-blue rr-submit" onclick="rrbSubmitAsk()">Submit</button></div>
         </div>
       </div>
     </div>
@@ -6210,9 +6239,10 @@ function openModal(title,body,foot){
   $("rr-mask").classList.add("on");
 }
 window.rrbClose=function(){$("rr-mask").classList.remove("on")};
+function H(f,sh){return '<span class="hf">'+f+'</span><span class="hs">'+sh+'</span>'}
 function sumTable(secList){
   var rows=secList.map(function(s){var c=counts(s.idxs);return '<tr><td>'+esc(s.name)+'</td><td>'+s.idxs.length+'</td><td>'+c.an+'</td><td>'+(c.na)+'</td><td>'+c.mr+'</td><td>'+c.ar+'</td><td>'+c.nv+'</td></tr>'}).join("");
-  return '<table class="rr-sum"><tr><th>Section Name</th><th>No. of Questions</th><th>Answered</th><th>Not Answered</th><th>Marked for Review</th><th>Answered &amp; Marked for Review (will be considered for evaluation)</th><th>Not Visited</th></tr>'+rows+'</table>';
+  return '<table class="rr-sum"><tr><th>Section Name</th><th>'+H("No. of Questions","Total")+'</th><th>'+H("Answered","Ans.")+'</th><th>'+H("Not Answered","Not Ans.")+'</th><th>'+H("Marked for Review","Review")+'</th><th>'+H("Answered &amp; Marked for Review","Ans. &amp; Rev.")+'</th><th>'+H("Not Visited","Not Visit.")+'</th></tr>'+rows+'</table>';
 }
 window.rrbSecInfo=function(k){var s=rrb.secs[k];if(s)openModal("Section Summary",sumTable([s]),'<button class="rr-blue" onclick="rrbClose()">Close</button>')};
 window.rrbShowInstr=function(){
@@ -6226,7 +6256,7 @@ window.rrbShowQP=function(){
   openModal("Question Paper",h,'<button class="rr-blue" onclick="rrbClose()">Close</button>');
 };
 window.rrbSubmitAsk=function(){
-  openModal("Exam Summary",sumTable(rrb.secs)+'<p style="font-size:14px;font-weight:bold;margin:8px 0 0">Are you sure you want to submit this paper for final marking? No changes will be allowed after submission.</p>',
+  openModal("Exam Summary",sumTable(rrb.secs)+'<p style="font-size:11.5px;color:#555;margin:0 0 10px">* Answered &amp; Marked for Review questions will also be evaluated.</p><p style="font-size:14px;font-weight:bold;margin:8px 0 0">Are you sure you want to submit this paper for final marking? No changes will be allowed after submission.</p>',
    '<button class="rr-blue" onclick="rrbClose();rrbFinish()">Yes</button><button class="rr-btn" onclick="rrbClose()">No</button>');
 };
 window.rrbFinish=function(){finish()};
@@ -6234,8 +6264,11 @@ function finish(){
   if(!rrb.cur)return;
   rrb.running=false;
   try{stopTimer()}catch(x){}
-  exam.current=rrb.cur;exam.questions=rrb.qs;
-  submitExam(true);
+  exam.current=rrb.cur;exam.questions=rrb.qs;exam._isSubmitting=false;
+  try{submitExam(true)}catch(err){
+    console.error("[RRB] submit failed",err);exam._isSubmitting=false;rrb.running=true;
+    alert("Submit error: "+(err&&err.message?err.message:err)+"\nPlease screenshot this and report.");
+  }
 }
 
 /* ---------- wiring: only RRB exams are intercepted ---------- */
@@ -6246,6 +6279,11 @@ function finish(){
   _launchExamUI=function(e,t){_isRRBExam(e)?resume(e,t):prevLaunch(e,t)};
 })();
 document.addEventListener("keydown",function(ev){if(rrb.running&&ev.key==="Escape")rrbClose()});
+(function(){
+  var pg=$("page-exam-rrb");if(!pg||!window.MutationObserver)return;
+  function sync(){document.body.classList.toggle("rrb-on",pg.classList.contains("active"))}
+  new MutationObserver(sync).observe(pg,{attributes:true,attributeFilter:["class"]});sync();
+})();
 })();
 </script>
 

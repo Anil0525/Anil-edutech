@@ -1147,15 +1147,16 @@ body.ae2-md-open #aeFloatWrap,body.ae2-md-open #aeCtaFab{display:none!important}
       <button class="nav-btn" id="nav-scorecalc" onclick="goScoreCalc();closeMenu()">🧮 <span>Score</span></button>
       <button class="nav-btn" id="nav-videos" onclick="goVideos();closeMenu()">🎥 <span>Videos</span></button>
       <button class="nav-btn" id="nav-books" onclick="goBooks();closeMenu()">📚 <span>Books</span></button>
+      <button class="nav-btn" onclick="goReferral();closeMenu()"
+        style="background:linear-gradient(135deg,#EC4899,#8B5CF6);color:#fff;border-radius:9px;font-weight:800;padding:6px 9px;">🎁
+        <span class="nav-refer-text">Refer</span></button>
       <button class="nav-btn" id="nav-community-pdfs" onclick="goCommunityPdfs();closeMenu()">📤 <span>Community PDFs</span><i class="cpd-nb">NEW</i></button>
       <button class="nav-btn" id="nav-support" onclick="goSupport();closeMenu()">🆘 <span>Support</span></button>
       <button class="nav-btn" id="nav-admin" onclick="goAdmin();closeMenu()">⚙️ <span>Admin</span></button>
       <button class="nav-btn" id="nav-premium-btn" onclick="openPricing();closeMenu()"
         style="display:none;background:linear-gradient(135deg,#F5B731,#E8640A);color:#fff;border-radius:9px;font-weight:800;padding:6px 9px;box-shadow:0 4px 14px rgba(245,183,49,.4)">⭐
         <span>Premium</span></button>
-      <button class="nav-btn" onclick="goReferral();closeMenu()"
-        style="background:linear-gradient(135deg,#EC4899,#8B5CF6);color:#fff;border-radius:9px;font-weight:800;padding:6px 9px;">🎁
-        <span class="nav-refer-text">Refer</span></button>
+      
       <button class="nav-btn nav-accent" onclick="openYT();closeMenu()">▶ <span>YouTube</span></button>
       <div class="lang-toggle-wrap">
         <button class="lang-btn" id="lang-te" onclick="setLang('te')">తె</button>
@@ -9063,6 +9064,17 @@ function calc(){
 }
 window._rfPlan=function(p){plan=p;calc()};
 window._rfCalc=calc;
+function copyMsg(){
+  var done=function(){toast('✅ Message copy అయింది, paste చేయండి','success')};
+  navigator.clipboard.writeText(window._rfMsg).then(done).catch(function(){
+    var a=document.createElement('textarea');a.value=window._rfMsg;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()});
+}
+window._rfCopyMsg=copyMsg;
+window._rfShare=function(){
+  if(navigator.share)navigator.share({text:window._rfMsg}).catch(function(e){if(e.name!=='AbortError')copyMsg()});
+  else copyMsg();
+};
+window._rfTg=function(){window.open('https://t.me/share/url?url='+encodeURIComponent(window._rfLink)+'&text='+encodeURIComponent(window._rfMsg.replace(window._rfLink,'').trim()),'_blank','noopener')};
 window._rfWithdraw=async function(){
   var v=$('rf-upi').value.trim();
   if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v))return toast('సరైన UPI ID ఇవ్వండి','warn');
@@ -9078,11 +9090,13 @@ window._renderReferral=async function(){
   var all=await Promise.all([_getReferralWallet(u),rpc('ref_summary')]),w=all[0],live=all[1].ok,s=live?all[1].data:{};
   var code=w.code,link='https://aniledutech.in/?ref='+code,bal=+s.balance||0;
   var msg='🎓 *Anil EduTech* — తెలుగులో Free Mock Tests!\nTSPSC, SSC, Banking కోసం నేను వాడుతున్నాను. మీరూ join అవ్వండి:\n'+link;
+  window._rfMsg=msg;window._rfLink=link;
   var list=(s.list||[]).map(function(x){return '<div class="row"><span>'+escHtml(x.name||'Friend')+'<br><span class="l">'+escHtml(x.plan||'')+' · '+escHtml(String(x.created_at||'').slice(0,10))+'</span></span><span class="n">+'+rs(x.commission)+'</span></div>'}).join('')||'<div class="l">ఇంకా commission రాలేదు. Link share చేయండి.</div>';
   var coins=REF_REDEEM_CATALOG.map(function(c){return '<div class="row"><span>'+c.icon+' '+c.label+' <span class="l">'+c.coins+' coins</span></span><button class="o" '+(w.coins>=c.coins?'':'disabled')+' onclick="_redeemCoins(\''+c.key+'\')">Redeem</button></div>'}).join('');
   box.innerHTML='<div id="rf">'
   +(live?'':'<div class="soon">Cash commission త్వరలో start అవుతుంది.</div>')
   +'<div class="hero2"><div style="font-weight:800">Friend Premium తీసుకుంటే మీకు cash</div><div class="big">45% వరకు</div><div style="font-size:13px;opacity:.85">Yearly plan 45% · Monthly plan 25%</div><div class="code" onclick="_copyRefCode(\''+code+'\')" title="Copy">'+escHtml(code)+'</div><div class="two"><button class="g" onclick="_shareRefWA(\''+encodeURIComponent(msg)+'\')">WhatsApp లో share</button><button class="y" onclick="_copyRefLink(\''+link+'\')">Link copy</button></div></div>'
+  +'<div class="c"><h3>మీ invite message</h3><div style="white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:10px">'+escHtml(msg)+'</div><button class="g" style="width:100%;font-size:16px;margin-bottom:10px" onclick="_rfShare()">📤 Share చేయండి</button><div class="two"><button class="o" onclick="_rfTg()">Telegram</button><button class="o" onclick="_rfCopyMsg()">Message copy</button></div></div>'
   +'<div class="three"><div class="c"><div class="n">'+rs(bal)+'</div><div class="l">Wallet balance</div></div><div class="c"><div class="n">'+rs(s.earned)+'</div><div class="l">మొత్తం సంపాదన</div></div><div class="c"><div class="n">'+(w.referrals||0)+'</div><div class="l">Join అయిన friends</div></div></div>'
   +'<div class="c"><h3>ఎంత సంపాదించవచ్చు?</h3><div class="two"><button id="rf-monthly" onclick="_rfPlan(\'monthly\')">Monthly 25%</button><button id="rf-yearly" onclick="_rfPlan(\'yearly\')">Yearly 45%</button></div><input id="rf-n" type="range" min="1" max="100" value="10" oninput="_rfCalc()" aria-label="Friends count"><div style="text-align:center"><div class="big" id="rf-calc" style="color:#12a66a"></div><div class="l" id="rf-sub"></div></div></div>'
   +'<div class="c"><h3>UPI కి withdraw</h3><div style="display:flex;gap:8px"><input id="rf-upi" type="text" placeholder="name@upi"><button id="rf-wd" class="g" onclick="_rfWithdraw()" '+(bal>=MIN?'':'disabled')+'>Withdraw</button></div><div class="l" style="margin-top:8px">Minimum '+rs(MIN)+'. Admin approve చేశాక UPI కి వస్తుంది.</div></div>'
@@ -9093,5 +9107,31 @@ window._renderReferral=async function(){
 };
 })();
 </script>
+<script>
+/* Admin: Referrals tab */
+window._rfaSet=async function(id,st){
+  var h=Object.assign({},await _aeWriteHdr(),{'Content-Type':'application/json',Prefer:'return=representation'});
+  var r=await fetch(SB_URL+'/rest/v1/rpc/ref_admin_set',{method:'POST',headers:h,body:JSON.stringify({p_id:id,p_status:st})});
+  var ok=r.ok&&(await r.json())===true;
+  toast(ok?'✅ Updated':'❌ Update కాలేదు',ok?'success':'error');_rfaLoad();
+};
+window._rfaLoad=async function(){
+  var w=document.getElementById('rfa-wd'),c=document.getElementById('rfa-cm');if(!w)return;
+  w.innerHTML=c.innerHTML='Loading...';
+  try{
+    var h=Object.assign({},await _aeWriteHdr(),{'Content-Type':'application/json',Prefer:'return=representation'});
+    var r=await fetch(SB_URL+'/rest/v1/rpc/ref_admin_list',{method:'POST',headers:h,body:'{}'}),d=await r.json();
+    if(!r.ok)throw new Error(d.message||r.status);
+    var e=function(v){return escHtml(String(v==null?'':v))};
+    var table=function(head,rows){return rows.length?'<table class="questions-table"><tr>'+head.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+rows.join('')+'</table>':'<div class="empty-state">ఇంకా ఏమీ లేవు</div>'};
+    w.innerHTML=table(['User','UPI','Amount','Date','Status'],d.withdrawals.map(function(x){
+      return '<tr><td>'+e(x.gmail)+'</td><td><b>'+e(x.upi)+'</b></td><td>₹'+e(x.amount)+'</td><td>'+e(x.created_at.slice(0,10))+'</td><td>'
+      +(x.status==='pending'?'<button class="edit-btn" onclick="if(this.dataset.c){_rfaSet('+Number(x.id)+',\'paid\')}else{this.dataset.c=1;this.textContent=\'Confirm paid?\'}">Paid</button> <button class="del-btn" onclick="if(this.dataset.c){_rfaSet('+Number(x.id)+',\'rejected\')}else{this.dataset.c=1;this.textContent=\'Confirm?\'}">Reject</button>':e(x.status))+'</td></tr>'}));
+    c.innerHTML=table(['Referrer','Friend','Plan','Commission','Date'],d.commissions.map(function(x){
+      return '<tr><td>'+e(x.referrer_gmail)+'</td><td>'+e(x.referred_gmail)+'</td><td>'+e(x.plan)+'</td><td>₹'+e(x.commission)+'</td><td>'+e(x.created_at.slice(0,10))+'</td></tr>'}));
+  }catch(err){w.textContent='❌ '+err.message;c.textContent=''}
+};
+</script>
+<style>/* nav: Community PDFs, Boost removed */#nav-community-pdfs,#nav-growth{display:none!important}</style>
 </body>
 </html>

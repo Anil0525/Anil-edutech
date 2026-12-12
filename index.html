@@ -9041,5 +9041,57 @@ input[placeholder*="WhatsApp Mobile Number"]::placeholder{font-size:13px}
   window.goExams=function(){sel="all";return go.apply(this,arguments)};
 })();
 </script>
+<script>
+/* Refer & Earn v2: cash commission (monthly 25%, yearly 45%) */
+(function(){
+var RATE={monthly:.25,yearly:.45},MIN=50,plan='yearly';
+var css='#rf{max-width:640px;margin:0 auto;color:var(--text)}#rf .c{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}#rf h3{font-size:15px;font-weight:900;margin-bottom:12px}#rf .hero2{background:#0f3d2e;color:#fff;border-radius:22px;padding:24px 18px;margin-bottom:14px;text-align:center}#rf .big{font-size:clamp(40px,12vw,60px);font-weight:900;color:#ffb020;line-height:1.1}#rf .soon{background:#ffb020;color:#2b1b00;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;margin-bottom:12px}#rf .code{border:2px dashed #ffb020;border-radius:14px;padding:10px;margin:16px 0 12px;font:900 28px monospace;letter-spacing:5px;cursor:pointer}#rf button{font-family:inherit;font-weight:800;font-size:13px;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}#rf button:disabled{opacity:.45;cursor:not-allowed}#rf .g{background:#12a66a;color:#fff}#rf .y{background:#ffb020;color:#2b1b00}#rf .o{background:var(--bg);color:var(--text);border:1.5px solid var(--border2)}#rf .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rf .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}#rf .three .c{margin:0;padding:14px 6px;text-align:center}#rf .n{font-size:22px;font-weight:900;color:#12a66a}#rf .l{font-size:11px;color:var(--text3);font-weight:700}#rf input[type=range]{width:100%;accent-color:#12a66a;margin:14px 0 6px}#rf input[type=text]{flex:1;min-width:0;padding:12px;border-radius:12px;border:1.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:inherit;font-weight:700}#rf .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:13px;font-weight:700}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+function $(i){return document.getElementById(i)}
+function rs(n){return '₹'+(Math.round((+n||0)*100)/100).toLocaleString('en-IN')}
+function price(p){return +((typeof PLAN_PRICES!=='undefined'&&PLAN_PRICES[p])||0)}
+async function rpc(fn,body){
+  try{var u=getCurrentUser(),tk=(await _aeUserToken())||u.sbToken;
+    var r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+    return{ok:r.ok,data:await r.json().catch(function(){return{}})}}catch(e){return{ok:false,data:{}}}
+}
+function calc(){
+  var n=+$('rf-n').value,each=price(plan)*RATE[plan];
+  $('rf-calc').textContent=rs(n*each);
+  $('rf-sub').textContent=n+' friends × '+rs(each)+(price(plan)?'':' (price load కాలేదు)');
+  ['monthly','yearly'].forEach(function(p){$('rf-'+p).className=p===plan?'g':'o'});
+}
+window._rfPlan=function(p){plan=p;calc()};
+window._rfCalc=calc;
+window._rfWithdraw=async function(){
+  var v=$('rf-upi').value.trim();
+  if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v))return toast('సరైన UPI ID ఇవ్వండి','warn');
+  $('rf-wd').disabled=true;
+  var r=await rpc('ref_withdraw',{p_upi:v});
+  if(r.ok){toast('✅ Withdraw request పంపబడింది','success');_renderReferral()}
+  else{$('rf-wd').disabled=false;toast(r.data.message||'Request fail అయింది','error')}
+};
+window._renderReferral=async function(){
+  var u=getCurrentUser(),box=$('referral-content');if(!box)return;
+  if(!u){box.innerHTML='<div class="prog-empty">Login చేసి మీ referral code పొందండి.<br><br><button class="btn-primary" onclick="openSubModal(goReferral)">Login చేయండి</button></div>';return}
+  box.innerHTML='<div class="prog-empty">Wallet load అవుతోంది...</div>';
+  var all=await Promise.all([_getReferralWallet(u),rpc('ref_summary')]),w=all[0],live=all[1].ok,s=live?all[1].data:{};
+  var code=w.code,link='https://aniledutech.in/?ref='+code,bal=+s.balance||0;
+  var msg='🎓 *Anil EduTech* — తెలుగులో Free Mock Tests!\nTSPSC, SSC, Banking కోసం నేను వాడుతున్నాను. మీరూ join అవ్వండి:\n'+link;
+  var list=(s.list||[]).map(function(x){return '<div class="row"><span>'+escHtml(x.name||'Friend')+'<br><span class="l">'+escHtml(x.plan||'')+' · '+escHtml(String(x.created_at||'').slice(0,10))+'</span></span><span class="n">+'+rs(x.commission)+'</span></div>'}).join('')||'<div class="l">ఇంకా commission రాలేదు. Link share చేయండి.</div>';
+  var coins=REF_REDEEM_CATALOG.map(function(c){return '<div class="row"><span>'+c.icon+' '+c.label+' <span class="l">'+c.coins+' coins</span></span><button class="o" '+(w.coins>=c.coins?'':'disabled')+' onclick="_redeemCoins(\''+c.key+'\')">Redeem</button></div>'}).join('');
+  box.innerHTML='<div id="rf">'
+  +(live?'':'<div class="soon">Cash commission త్వరలో start అవుతుంది.</div>')
+  +'<div class="hero2"><div style="font-weight:800">Friend Premium తీసుకుంటే మీకు cash</div><div class="big">45% వరకు</div><div style="font-size:13px;opacity:.85">Yearly plan 45% · Monthly plan 25%</div><div class="code" onclick="_copyRefCode(\''+code+'\')" title="Copy">'+escHtml(code)+'</div><div class="two"><button class="g" onclick="_shareRefWA(\''+encodeURIComponent(msg)+'\')">WhatsApp లో share</button><button class="y" onclick="_copyRefLink(\''+link+'\')">Link copy</button></div></div>'
+  +'<div class="three"><div class="c"><div class="n">'+rs(bal)+'</div><div class="l">Wallet balance</div></div><div class="c"><div class="n">'+rs(s.earned)+'</div><div class="l">మొత్తం సంపాదన</div></div><div class="c"><div class="n">'+(w.referrals||0)+'</div><div class="l">Join అయిన friends</div></div></div>'
+  +'<div class="c"><h3>ఎంత సంపాదించవచ్చు?</h3><div class="two"><button id="rf-monthly" onclick="_rfPlan(\'monthly\')">Monthly 25%</button><button id="rf-yearly" onclick="_rfPlan(\'yearly\')">Yearly 45%</button></div><input id="rf-n" type="range" min="1" max="100" value="10" oninput="_rfCalc()" aria-label="Friends count"><div style="text-align:center"><div class="big" id="rf-calc" style="color:#12a66a"></div><div class="l" id="rf-sub"></div></div></div>'
+  +'<div class="c"><h3>UPI కి withdraw</h3><div style="display:flex;gap:8px"><input id="rf-upi" type="text" placeholder="name@upi"><button id="rf-wd" class="g" onclick="_rfWithdraw()" '+(bal>=MIN?'':'disabled')+'>Withdraw</button></div><div class="l" style="margin-top:8px">Minimum '+rs(MIN)+'. Admin approve చేశాక UPI కి వస్తుంది.</div></div>'
+  +'<div class="c"><h3>మీ commissions</h3>'+list+'</div>'
+  +'<div class="c"><h3>Friend code ఉందా?</h3><div style="display:flex;gap:8px"><input id="ref-code-input" type="text" maxlength="9" placeholder="AET1234"><button id="ref-apply-btn" class="y" onclick="_applyRefCode()">Apply</button></div></div>'
+  +'<details class="c"><summary style="font-weight:800;cursor:pointer">పాత coins: '+w.coins+'</summary>'+coins+'</details></div>';
+  calc();
+};
+})();
+</script>
 </body>
 </html>

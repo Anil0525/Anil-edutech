@@ -9132,20 +9132,34 @@ window._rfaLoad=async function(){
 </script>
 <style>/* nav: Community PDFs, Boost removed */#nav-community-pdfs,#nav-growth{display:none!important}</style>
 <style>
-#page-referral .section{max-width:1000px;margin:0 auto}
-.rf{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start;text-align:left}
-.rf-card{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px;color:var(--text);min-width:0}
-.rf-hero{background:linear-gradient(135deg,#1a73e8,#0b3d91);border:0;color:#fff}
-.rf h3{font-size:15px;font-weight:900;margin:0 0 12px}
-.rf-box{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin-top:10px}
-.rf-box span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
-.rf-btn{border:0;border-radius:10px;padding:9px 14px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;background:#ff8a00;color:#fff;text-decoration:none}
-.rf-btn:disabled{background:var(--border);color:var(--text3);cursor:not-allowed}
-.rf-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;font-weight:700}
-.rf-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
-.rf-stats .rf-card{margin:0;text-align:center;padding:12px 6px;font-size:11px}
-.rf-stats b{display:block;font-size:22px;color:#ff8a00}
-@media(max-width:760px){.rf{grid-template-columns:1fr;gap:0}}
+#page-referral .section{max-width:1080px;margin:0 auto}
+.rf{text-align:left;color:var(--text)}
+.rf-hero{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;padding:28px;border-radius:24px;color:#fff;background:radial-gradient(circle at 90% 0,#3b9bff 0,transparent 45%),linear-gradient(140deg,#0a2a66,#1257c4)}
+.rf-hero>div{min-width:0}
+.rf-gift{font-size:56px;line-height:1}
+.rf-hero h2{font-size:30px;line-height:1.3;margin:10px 0 6px;color:#fff}
+.rf-hero h2 em{font-style:normal;color:#ffc233}
+.rf-label{display:block;font-size:12px;font-weight:800;opacity:.8;margin:16px 0 6px}
+.rf-field{display:flex;align-items:center;gap:8px;background:#fff;color:#0a2a66;border-radius:14px;padding:6px 6px 6px 14px}
+.rf-field span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.rf-btn{display:inline-block;border:0;border-radius:10px;padding:11px 18px;font:800 13px inherit;font-family:inherit;cursor:pointer;background:#ff8a00;color:#fff;text-decoration:none}
+.rf-share{display:flex;gap:12px;margin-top:18px}
+.rf-share a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;text-decoration:none}
+.rf-how{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px}
+.rf-step{display:flex;gap:12px;position:relative;padding-bottom:18px;font-size:14px;font-weight:800}
+.rf-step:not(:last-child)::before{content:"";position:absolute;left:19px;top:40px;bottom:0;border-left:2px dashed rgba(255,255,255,.35)}
+.rf-step i{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:19px}
+.rf-step small{display:block;font-weight:600;opacity:.8;font-size:12px}
+.rf-plans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0}
+.rf-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(10,42,102,.08);min-width:0}
+.rf-plans .rf-card{text-align:center;font-size:13px;font-weight:700}
+.rf-plans b{display:block;font-size:36px;color:#ff8a00;line-height:1.2}
+.rf-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.rf h3{font-size:16px;font-weight:900;margin:0 0 10px}
+.rf-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;font-weight:700}
+.rf-row b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,138,0,.15);color:#ff8a00}
+.rf-row span{flex:1;min-width:0}
+@media(max-width:760px){.rf-hero,.rf-two{grid-template-columns:1fr}.rf-hero{padding:20px}.rf-hero h2{font-size:23px}.rf-plans{gap:8px}.rf-plans .rf-card{padding:12px 6px;font-size:11px}.rf-plans b{font-size:24px}}
 </style>
 <script>
 /* Refer & Earn: kotha layout (UPI commission) */
@@ -9159,16 +9173,18 @@ _renderReferral=async function(){
   var steps=[["Share చేయండి","మీ link friends కి పంపండి."],["Friend join అవుతారు","మీ link తో join అవ్వాలి."],["Premium కొంటారు","₹99 plan కి 25%, ₹499 plan కి 35%."],["UPI కి డబ్బు","మీ UPI ID WhatsApp లో పంపండి."]];
   var top=[];try{var rs=await fetch(SB_URL+"/rest/v1/rpc/ae_top_referrers",{method:"POST",headers:Object.assign({},SB_HEADERS,{"Content-Type":"application/json"}),body:"{}"});if(rs.ok)top=await rs.json()}catch(e){}
   var wa="https://wa.me/916309535287?text="+encodeURIComponent("Referral commission\nCode: "+code+"\nGmail: "+u.gmail+"\nUPI ID: ");
-  el.innerHTML='<div class="rf"><div>'
-  +'<div class="rf-card rf-hero"><div style="font-size:24px;font-weight:900">Friends ని పిలవండి, ₹ commission పొందండి 🎁</div>'
-  +'<div class="rf-box"><span>'+code+'</span><button class="rf-btn" onclick="_copyRefCode(\''+code+'\')">Copy Code</button></div>'
-  +'<div class="rf-box"><span>'+link+'</span><button class="rf-btn" id="rf-copy">Copy Link</button></div>'
-  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+share("WhatsApp","https://wa.me/?text="+msg)+share("Telegram","https://t.me/share/url?url="+l)+share("Facebook","https://www.facebook.com/sharer/sharer.php?u="+l)+'</div></div>'
-  +'<div class="rf-card"><h3>మీ Commission</h3><div class="rf-row"><span>₹99 Monthly plan</span><b>25%</b></div><div class="rf-row"><span>₹499 Yearly plan</span><b>35%</b></div><div class="rf-row"><span>మీ link తో join అయిన Friends</span><b>'+w.referrals+'</b></div><p><a class="rf-btn" target="_blank" rel="noopener" href="'+wa+'">UPI ID పంపండి (WhatsApp)</a></p></div>'
-  +(Array.isArray(top)&&top.length>=5?'<div class="rf-card"><h3>🏆 Top Referrers</h3>'+top.map(function(t,i){return '<div class="rf-row"><span>#'+(i+1)+' '+escHtml(t.name)+'</span><b>'+t.total+'</b></div>'}).join("")+'</div>':"")
-  +'<div class="rf-card"><h3>Terms</h3><ul style="font-size:12px;line-height:1.8;padding-left:18px;margin:0"><li>Friend చేసే మొదటి Monthly/Yearly payment కి మాత్రమే commission.</li><li>Friend చెల్లించిన amount మీద లెక్కిస్తాం. ₹1 trial కి లేదు.</li><li>Friend payment కి ముందే మీ link తో join అవ్వాలి.</li><li>Payment verify చేశాక UPI కి పంపుతాం.</li><li>సొంత/fake accounts కి commission ఉండదు.</li></ul></div></div>'
-  +'<div><div class="rf-card"><h3>ఎలా పనిచేస్తుంది?</h3>'+steps.map(function(x,i){return '<div class="rf-row" style="justify-content:flex-start"><b>'+(i+1)+'</b><span>'+x[0]+'<br><small style="color:var(--text3)">'+x[1]+'</small></span></div>'}).join("")+'</div>'
-  +'<div class="rf-card"><h3>మీ Friends</h3>'+(w.refList.length?w.refList.slice(0,8).map(function(f){return '<div class="rf-row"><span>'+escHtml(f.referred_name||"Friend")+'</span><small>'+String(f.created_at||"").slice(0,10)+'</small></div>'}).join(""):'<div style="font-size:13px;color:var(--text3)">ఇంకా ఎవరూ join అవ్వలేదు.</div>')+'</div></div></div>';
+  function step(i,t,d){return '<div class="rf-step"><i>'+i+'</i><div>'+t+'<small>'+d+'</small></div></div>'}
+  function row(n,name,end){return '<div class="rf-row"><b>'+n+'</b><span>'+name+'</span><small>'+end+'</small></div>'}
+  el.innerHTML='<div class="rf"><div class="rf-hero"><div><div class="rf-gift">🎁</div><h2>Friends ని పిలవండి,<br><em>35% వరకు commission</em> పొందండి</h2>'
+  +'<span class="rf-label">మీ Invite Link</span><div class="rf-field"><span>'+link+'</span><button class="rf-btn" id="rf-copy">Copy</button></div>'
+  +'<span class="rf-label">మీ Invite Code</span><div class="rf-field"><span>'+code+'</span><button class="rf-btn" onclick="_copyRefCode(\''+code+'\')">Copy</button></div>'
+  +'<div class="rf-share">'+[["✆","#25d366","WhatsApp","https://wa.me/?text="+msg],["➤","#229ed9","Telegram","https://t.me/share/url?url="+l],["f","#1877f2","Facebook","https://www.facebook.com/sharer/sharer.php?u="+l]].map(function(x){return '<a target="_blank" rel="noopener" title="'+x[2]+'" aria-label="'+x[2]+'" style="background:'+x[1]+'" href="'+x[3]+'">'+x[0]+'</a>'}).join("")+'</div></div>'
+  +'<div class="rf-how"><h3 style="color:#fff">ఎలా పనిచేస్తుంది?</h3>'+step("📲","Share చేయండి",steps[0][1])+step("🤝","Friend join అవుతారు",steps[1][1])+step("⭐","Premium కొంటారు",steps[2][1])+step("💸","UPI కి డబ్బు",steps[3][1])+'</div></div>'
+  +'<div class="rf-plans"><div class="rf-card"><b>25%</b>₹99 Monthly</div><div class="rf-card"><b>35%</b>₹499 Yearly</div><div class="rf-card"><b>'+w.referrals+'</b>మీ Friends</div></div>'
+  +'<div class="rf-two"><div class="rf-card"><h3>మీ Friends</h3>'+(w.refList.length?w.refList.slice(0,8).map(function(f,i){return row(i+1,escHtml(f.referred_name||"Friend"),String(f.created_at||"").slice(0,10))}).join(""):'<p style="text-align:center;color:var(--text3)">👋<br>ఇంకా ఎవరూ join అవ్వలేదు. పైన link share చేయండి!</p>')+'</div>'
+  +'<div class="rf-card"><h3>💸 Commission తీసుకోండి</h3><p style="font-size:13px">Friend Premium కొన్నాక మీ UPI ID పంపండి.</p><a class="rf-btn" target="_blank" rel="noopener" href="'+wa+'">WhatsApp లో UPI ID పంపండి</a></div></div>'
+  +(Array.isArray(top)&&top.length>=5?'<div class="rf-card" style="margin-bottom:16px"><h3>🏆 Top Referrers</h3>'+top.map(function(t,i){return row(["🥇","🥈","🥉"][i]||i+1,escHtml(t.name),t.total+" friends")}).join("")+'</div>':"")
+  +'<div class="rf-card"><h3>Terms</h3><ul style="font-size:12px;line-height:1.9;padding-left:18px;margin:0"><li>Friend చేసే మొదటి Monthly/Yearly payment కి మాత్రమే commission.</li><li>Friend చెల్లించిన amount మీద లెక్కిస్తాం. ₹1 trial కి లేదు.</li><li>Friend payment కి ముందే మీ link తో join అవ్వాలి.</li><li>Payment verify చేశాక UPI కి పంపుతాం.</li><li>సొంత/fake accounts కి commission ఉండదు.</li></ul></div></div>';
   document.getElementById("rf-copy").onclick=function(){var b=this;navigator.clipboard.writeText(link).then(function(){b.textContent="Copied ✓"})};
 };
 </script>

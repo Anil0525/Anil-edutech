@@ -7296,7 +7296,19 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",ini
   };
   function dueInfo(){var i=info(cu());return i&&i.days<=WARN_DAYS?i:null}
   function msgFor(i){return i.days<=1?"మీ Premium రేపటిలోపు expire అవుతుంది":"మీ Premium "+i.days+" రోజుల్లో expire అవుతుంది"}
+  /* nav Premium button: expiry daggara unte premium users ki "Renew" ga chupinchu */
+  function navRenew(){
+    var b=document.getElementById("nav-premium-btn");if(!b)return;
+    var u=cu(),i=dueInfo(),t=b.querySelector("span");
+    if(i){b.style.display="inline-flex";if(t)t.textContent="Renew ("+i.days+"d)";b.setAttribute("data-renew","1")}
+    else if(b.getAttribute("data-renew")){b.removeAttribute("data-renew");if(t)t.textContent="Premium";if(u&&u.isPremium)b.style.display="none"}
+  }
+  if(typeof _updatePremiumNavBtn==="function"){
+    var _nb=_updatePremiumNavBtn;
+    _updatePremiumNavBtn=function(){var r=_nb.apply(this,arguments);navRenew();return r};
+  }
   window._aeExpiryBanner=function(){
+    navRenew();
     var old=document.getElementById("ae-renew-banner"),i=dueInfo();
     if(!i){if(old)old.remove();return}
     if(ls("ae_renew_dismiss")===i.key+"|"+new Date().toDateString()){if(old)old.remove();return}
@@ -8964,7 +8976,7 @@ nav .nav-links.open #nav-community-pdfs{order:-1;grid-column:1/-1;justify-conten
         const ts=new Date(s.trial_expiry).getTime();
         if(ts&&!isNaN(ts)){
           if(Date.now()>ts){forceExpire(u)}
-          else if(!u.trialExpiry){const c=JSON.parse(localStorage.getItem(SUB_SESSION_KEY)||"null");if(c&&c.gmail===u.gmail){c.trialExpiry=s.trial_expiry;localStorage.setItem(SUB_SESSION_KEY,JSON.stringify(c))}}
+          else if(new Date(u.trialExpiry||0).getTime()!==ts){const c=JSON.parse(localStorage.getItem(SUB_SESSION_KEY)||"null");if(c&&c.gmail===u.gmail){c.trialExpiry=s.trial_expiry;localStorage.setItem(SUB_SESSION_KEY,JSON.stringify(c));typeof updateNavUser==="function"&&updateNavUser()}}
         }
       }
     }catch(e){}finally{busy=!1}

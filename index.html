@@ -7307,28 +7307,14 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",ini
     var _nb=_updatePremiumNavBtn;
     _updatePremiumNavBtn=function(){var r=_nb.apply(this,arguments);navRenew();return r};
   }
-  window._aeExpiryBanner=function(){
-    navRenew();
-    var old=document.getElementById("ae-renew-banner"),i=dueInfo();
-    if(!i){if(old)old.remove();return}
-    if(ls("ae_renew_dismiss")===i.key+"|"+new Date().toDateString()){if(old)old.remove();return}
-    if(old)return;
-    var d=document.createElement("div");d.id="ae-renew-banner";
-    d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9000;max-width:94vw;width:420px;background:#fff;border:2px solid #F59E0B;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;align-items:center;gap:10px;font-family:inherit;";
-    d.innerHTML='<div style="font-size:24px">⏰</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900;color:#111">'+msgFor(i)+'</div><div style="font-size:11px;color:#555;margin-top:2px">Renew చేస్తే మిగిలిన రోజులకు కొత్త plan add అవుతుంది</div></div><button id="ae-renew-go" style="border:none;border-radius:10px;padding:9px 12px;font-weight:900;font-size:12px;color:#fff;background:linear-gradient(135deg,#F59E0B,#FF6B35);cursor:pointer;font-family:inherit">Renew</button><button id="ae-renew-x" aria-label="Close" style="border:none;background:none;font-size:18px;cursor:pointer;color:#777">✕</button>';
-    if(!document.getElementById("ae-renew-css")){var st=document.createElement("style");st.id="ae-renew-css";st.textContent="@media(max-width:640px){#ae-renew-banner{bottom:92px!important}}body:has(#pricing-overlay.show) #ae-renew-banner,body:has(#page-exam.active) #ae-renew-banner{display:none!important}";document.head.appendChild(st)}
-    document.body.appendChild(d);
-    document.getElementById("ae-renew-go").onclick=window._aeRenewNow;
-    document.getElementById("ae-renew-x").onclick=function(){ls("ae_renew_dismiss",i.key+"|"+new Date().toDateString());d.remove()};
-  };
+  /* expiry reminder popup teesesam: nav "Renew" button matrame update avutundi */
+  window._aeExpiryBanner=function(){navRenew()};
   /* bell: local (synthetic) reminder, id -1 */
   function bellRead(i){return ls("ae_renew_bell_read")===i.key}
   function injectBell(){
     try{
       if(typeof _bellNotifs==="undefined")return;
       var k=_bellNotifs.findIndex(function(n){return n.id===-1});if(k>-1)_bellNotifs.splice(k,1);
-      var i=dueInfo();
-      if(i)_bellNotifs.unshift({id:-1,title:"⏰ Premium expiry reminder",message:msgFor(i)+" ("+fmt(i.ts)+"). Renew చేయడానికి ఇక్కడ tap చేయండి.",link:"",is_read:bellRead(i),created_at:new Date().toISOString()});
       if(typeof renderBellDropdown==="function")renderBellDropdown();
       if(typeof updateBellBadge==="function")updateBellBadge();
     }catch(e){}

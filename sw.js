@@ -1,5 +1,5 @@
 /* Anil EduTech service worker — network-first so every device gets the latest version */
-const VERSION = 'ae-2026-10-27-1'; // change this string on every deploy to force-refresh all devices
+const VERSION = 'ae-2026-12-19-1'; // change this string on every deploy to force-refresh all devices
 const CACHE = 'ae-cache-' + VERSION;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -37,7 +37,8 @@ self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification(d.title || 'Anil EduTech', {
     body: d.body || '',
     icon: d.icon || '/logo.png',
-    badge: '/logo.png',
+    badge: '/badge.png',
+    renotify: true,
     tag: d.tag || 'ae-push',
     vibrate: [200, 100, 200],
     data: { url: d.url || 'https://aniledutech.in' }

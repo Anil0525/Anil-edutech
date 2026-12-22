@@ -1140,6 +1140,7 @@ body.ae2-md-open #aeFloatWrap,body.ae2-md-open #aeCtaFab{display:none!important}
       </div>
     </div>
     <div class="nav-links" id="nav-links">
+      <button class="nav-btn ae-getapp" id="nav-app" onclick="openApp();closeMenu()" style="background:#16a34a;color:#fff">📲 <span>Download App</span></button>
       <button class="nav-btn" id="nav-home" onclick="goHome();closeMenu()">🏠 <span>హోమ్</span></button>
       <button class="nav-btn" id="nav-exams" onclick="goExams();closeMenu()">📝 <span>పరీక్షలు</span></button>
       <button class="nav-btn" id="nav-progress" onclick="goProgress();closeMenu()">📊 <span>Progress</span></button>
@@ -3503,7 +3504,12 @@ body.ae2-md-open #aeFloatWrap,body.ae2-md-open #aeCtaFab{display:none!important}
       <h2>Best Books — Exam Preparation</h2>
       <p>TSPSC, APPSC, SSC, Banking కోసం మేము recommend చేసే books. సరైన book ఎంచుకోండి, Amazon లో నేరుగా కొనండి.</p>
     </div>
-    <div class="bk-wrap">
+    <div style="display:flex;gap:10px;max-width:900px;margin:14px auto;padding:0 14px">
+      <button id="eb-t1" class="bk-chip active" style="flex:1;padding:12px" onclick="ebTab(1)">📱 E-Books</button>
+      <button id="eb-t2" class="bk-chip" style="flex:1;padding:12px" onclick="ebTab(0)">📚 Real Books</button>
+    </div>
+    <div id="eb-sec" style="max-width:900px;margin:0 auto;padding:0 14px 30px;min-height:240px;color:var(--text)"></div>
+    <div class="bk-wrap" style="display:none">
       <div class="bk-tools">
         <label class="bk-search"><span>🔍</span><input id="bk-search" placeholder="Book / author search..." oninput="_bkQ=this.value;_bkPage=1;renderBooks()"></label>
         <select id="bk-cat" class="bk-sel" onchange="_bkCat=this.value;_bkPage=1;renderBooks()"><option value="">All categories</option></select>
@@ -7141,6 +7147,7 @@ async function _mfSave(){
    ["💎","💎 Premium","Go","Premium","అన్ని exams, papers & features — ₹1 Trial తో మొదలుపెట్టండి","Plans చూడండి","openPricing('trial')",["#451A03","#B45309","#FCD34D"],"#FDE68A,#FCD34D",["₹1 Trial","All Access","No Ads"]],
    ["📺","▶️ YouTube","Anil EduTech","on YouTube","Channel Subscribe చేసి Bell icon నొక్కండి — ప్రతి update మీకే","Subscribe","openYT()",["#7F1D1D","#DC2626","#FCA5A5"],"#FDE68A,#FFFFFF",["Free Classes","Daily","Telugu"]]
   ];
+  if(!window.Capacitor)S.unshift(["📲","📱 Android App","Anil EduTech","App వచ్చేసింది!","Mock Tests, Daily Quizzes, Study Notes — అన్నీ మీ phone లోనే","Download App","openApp()",["#052E16","#15803D","#86EFAC"],"#FDE68A,#BBF7D0",["Free","Android 7.0+","Telugu"]]);
   var track=document.getElementById('ae-carousel');
   if(!track)return;
   var frag=document.createDocumentFragment();
@@ -9254,6 +9261,71 @@ _renderReferral=async function(){
   h+=card("📜 Terms and Conditions",list(["Friend మీ link లేదా code తో payment కి ముందే join అవ్వాలి.","Friend చేసే మొదటి Monthly/Yearly payment కి మాత్రమే commission.","Friend చెల్లించిన amount మీద లెక్కిస్తాం. ₹1 trial కి లేదు.","Minimum ₹50 ఉంటే withdraw. Verify చేశాక UPI కి పంపుతాం.","సొంత లేదా fake accounts కి commission ఉండదు."]));
   el.insertAdjacentHTML("beforeend",'<div id="rf-extra">'+h+'</div>');
 };})();
+</script>
+<script>
+(function(){
+var books=null,mine={},folder=null,busy=false;
+var $=function(i){return document.getElementById(i)};
+function box(h){$('eb-sec').innerHTML=h}
+function card(on,h){return '<button onclick="'+on+'" style="background:var(--card);border:2px solid var(--border);border-radius:14px;padding:16px;color:var(--text);cursor:pointer;text-align:center">'+h+'</button>'}
+function grid(h){return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">'+h+'</div>'}
+async function token(){
+  var u=getCurrentUser();if(!u||!u.sbToken)return null;
+  if(u.sbExp&&Date.now()<u.sbExp-60000)return u.sbToken;
+  var r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({refresh_token:u.sbRefresh})}),d=await r.json();
+  if(!d.access_token)return null;
+  var x=JSON.parse(localStorage.getItem(SUB_SESSION_KEY));x.sbToken=d.access_token;x.sbRefresh=d.refresh_token;x.sbExp=Date.now()+d.expires_in*1000;
+  localStorage.setItem(SUB_SESSION_KEY,JSON.stringify(x));return d.access_token;
+}
+async function api(body){
+  var t=await token();if(!t)throw new Error('ముందు Login చేయండి (మళ్ళీ login అవ్వండి)');
+  var r=await fetch(SB_URL+'/functions/v1/ebook-function-ts',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify(body)}),d=await r.json();
+  if(!r.ok)throw new Error(d.error||'Error');return d;
+}
+function draw(){
+  if(folder===null){
+    var f={};books.forEach(function(b){f[b.exam]=(f[b.exam]||0)+1});
+    var k=Object.keys(f).sort();window._ebF=k;
+    return box(k.length?grid(k.map(function(n,i){return card('ebOpen('+i+')','<div style="font-size:40px">📁</div><b>'+escHtml(n)+'</b><div>'+f[n]+' books</div>')}).join('')):'<p style="text-align:center">E-Books త్వరలో వస్తాయి.</p>');
+  }
+  box('<button class="bk-chip" onclick="ebOpen(-1)">← Folders</button><h3 style="margin:12px 0">📁 '+escHtml(folder)+'</h3>'+grid(books.filter(function(b){return b.exam===folder}).map(function(b){
+    return card("ebGet('"+b.id+"')",'<div style="font-size:36px">📘</div><b>'+escHtml(b.title)+'</b><div style="margin-top:8px;font-weight:800">'+(mine[b.id]?'⬇️ Download':b.price>0?'₹'+b.price+' కొనండి':'Free Download')+'</div>')}).join('')));
+}
+async function load(){
+  box('⏳ Loading...');
+  try{
+    var r=await fetch(SB_URL+'/rest/v1/ae_ebooks?active=eq.true&select=id,exam,title,price&order=created_at.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+    if(!r.ok)throw 0;books=await r.json();draw();
+  }catch(e){return box('<p>E-Books load కాలేదు. <button class="bk-chip" onclick="ebReload()">Retry</button></p>')}
+  try{if(getCurrentUser()){(await api({action:'mine'})).ids.forEach(function(i){mine[i]=1});draw()}}catch(e){}
+}
+window.ebReload=load;
+window.ebOpen=function(i){folder=i<0?null:window._ebF[i];draw()};
+window.ebTab=function(e){
+  $('eb-t1').classList.toggle('active',!!e);$('eb-t2').classList.toggle('active',!e);
+  $('eb-sec').style.display=e?'':'none';document.querySelector('#page-books .bk-wrap').style.display=e?'none':'';
+};
+window.ebGet=async function(id){
+  if(!getCurrentUser())return toast('⚠️ ముందు Login చేయండి','error');
+  if(busy)return;busy=true;
+  try{
+    var d=await api({action:'get',id:id});
+    if(d.url){mine[id]=1;draw();location.href=d.url}
+    else{
+      if(!window.Razorpay)await new Promise(function(ok,no){var c=document.createElement('script');c.src='https://checkout.razorpay.com/v1/checkout.js';c.onload=ok;c.onerror=no;document.head.appendChild(c)});
+      new Razorpay({key:d.key,order_id:d.order_id,name:'Anil EduTech',description:d.title,prefill:{email:getCurrentUser().gmail},
+        handler:function(){setTimeout(function(){ebGet(id)},1500)}}).open();
+    }
+  }catch(e){toast(e.message||'Error','error')}
+  busy=false;
+};
+new MutationObserver(function(){if($('page-books').classList.contains('active')&&!books){books=[];load()}}).observe($('page-books'),{attributes:true,attributeFilter:['class']});
+if($('page-books').classList.contains('active')){books=[];load()}
+})();
+</script>
+<script>
+function openApp(){window.open('https://anil-edutech.en.uptodown.com/android','_blank','noopener')}
+if(window.Capacitor)document.querySelectorAll('.ae-getapp').forEach(function(b){b.style.display='none'});
 </script>
 </body>
 </html>

@@ -520,6 +520,21 @@ body.ae2-md-open #aeFloatWrap,body.ae2-md-open #aeCtaFab{display:none!important}
 .ae2-md-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:641px){#ae2-md,#ae2-md-ov{display:none!important}}
 </style>
+<style id="ae-mobile-fix">
+.ae-app-top{display:none}
+@media (max-width:1100px){
+ .ae-app-top{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;white-space:nowrap;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:6px 10px;font:800 12px/1 inherit;font-family:inherit;cursor:pointer}
+}
+@media (max-width:420px){
+ nav{padding-left:8px!important;padding-right:8px!important;gap:4px!important}
+ nav .logo{gap:6px!important;min-width:0}
+ nav .logo-icon,nav .logo-icon img{width:32px!important;height:32px!important}
+ nav .logo-text span:first-child{font-size:13px!important;white-space:nowrap}
+ nav #hamburger{margin-left:0!important}
+ .ae-app-top{padding:6px 8px;font-size:11px}
+}
+@media (max-width:359px){nav .logo-text{display:none}#dark-toggle{display:none!important}}
+</style>
 </head>
 
 <body>
@@ -1236,6 +1251,7 @@ body.ae2-md-open #aeFloatWrap,body.ae2-md-open #aeCtaFab{display:none!important}
         </div>
       </div>
       <span id="nav-user-badge" style="display:none"></span>
+      <button type="button" class="ae-getapp ae-app-top" onclick="openApp()" aria-label="Download App">📲 App</button>
       <button class="dark-toggle" id="dark-toggle" onclick="toggleDark()" title="Dark Mode">🌙</button>
       <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu"
         style="flex-shrink:0;margin-left:4px">

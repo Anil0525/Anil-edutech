@@ -9298,6 +9298,16 @@ async function api(body){
   var r=await fetch(SB_URL+'/functions/v1/ebook-function-ts',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify(body)}),d=await r.json();
   if(!r.ok)throw new Error(d.error||'Error');return d;
 }
+var sent={};
+function hit(id,kind){
+  if(sent[kind+id])return;sent[kind+id]=1;
+  var v;try{v=localStorage.getItem('ae_vid')}catch(e){}
+  if(!v){v=window._aeVid||(window._aeVid=Date.now().toString(36)+Math.random().toString(36).slice(2));try{localStorage.setItem('ae_vid',v)}catch(e){}}
+  fetch(SB_URL+'/rest/v1/rpc/ae_ebook_hit',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({p_book:String(id),p_visitor:v,p_kind:kind})}).catch(function(){});
+}
+function cover(b){
+  return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.cover||'')?'<img src="'+b.cover+'" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:8px;display:block">':'<div style="font-size:36px">📘</div>';
+}
 function draw(){
   if(folder===null){
     var f={};books.forEach(function(b){f[b.exam]=(f[b.exam]||0)+1});
@@ -9305,12 +9315,14 @@ function draw(){
     return box(k.length?grid(k.map(function(n,i){return card('ebOpen('+i+')','<div style="font-size:40px">📁</div><b>'+escHtml(n)+'</b><div>'+f[n]+' books</div>')}).join('')):'<p style="text-align:center">E-Books త్వరలో వస్తాయి.</p>');
   }
   box('<button class="bk-chip" onclick="ebOpen(-1)">← Folders</button><h3 style="margin:12px 0">📁 '+escHtml(folder)+'</h3>'+grid(books.filter(function(b){return b.exam===folder}).map(function(b){
-    return card("ebGet('"+b.id+"')",'<div style="font-size:36px">📘</div><b>'+escHtml(b.title)+'</b><div style="margin-top:8px;font-weight:800">'+(mine[b.id]?'⬇️ Download':b.price>0?'₹'+b.price+' కొనండి':'Free Download')+'</div>')}).join('')));
+    hit(b.id,'view');
+    return card("ebGet('"+b.id+"')",cover(b)+'<b>'+escHtml(b.title)+'</b><div style="margin-top:8px;font-weight:800">'+(mine[b.id]?'⬇️ Download':b.price>0?'₹'+b.price+' కొనండి':'Free Download')+'</div>')}).join('')));
 }
 async function load(){
   box('⏳ Loading...');
   try{
-    var r=await fetch(SB_URL+'/rest/v1/ae_ebooks?active=eq.true&select=id,exam,title,price&order=created_at.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+    var q=function(cols){return fetch(SB_URL+'/rest/v1/ae_ebooks?active=eq.true&select='+cols+'&order=created_at.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})};
+    var r=await q('id,exam,title,price,cover');if(!r.ok)r=await q('id,exam,title,price');
     if(!r.ok)throw 0;books=await r.json();draw();
   }catch(e){return box('<p>E-Books load కాలేదు. <button class="bk-chip" onclick="ebReload()">Retry</button></p>')}
   try{if(getCurrentUser()){(await api({action:'mine'})).ids.forEach(function(i){mine[i]=1});draw()}}catch(e){}
@@ -9322,6 +9334,7 @@ window.ebTab=function(e){
   $('eb-sec').style.display=e?'':'none';document.querySelector('#page-books .bk-wrap').style.display=e?'none':'';
 };
 window.ebGet=async function(id){
+  hit(id,'click');
   if(!getCurrentUser())return toast('⚠️ ముందు Login చేయండి','error');
   if(busy)return;busy=true;
   try{
